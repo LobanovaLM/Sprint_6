@@ -22,9 +22,6 @@ class BasePage:
     def click_element(self, locator):
         element = self.find_element(locator)
         element.click()
-        # element.wait.until(
-        #         EC.element_to_be_clickable(locator)
-        #     )
     
     def scroll_to_element(self, element):
         self.driver.execute_script("arguments[0].scrollIntoView();", element)
