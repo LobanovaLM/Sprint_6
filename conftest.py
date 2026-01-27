@@ -1,34 +1,20 @@
 import pytest
-import allure
 from selenium import webdriver
-from selenium.webdriver.firefox.service import Service
-from webdriver_manager.firefox import GeckoDriverManager
 from pages.main_pages import MainPage
 
 
 @pytest.fixture(scope="function")
 def driver():
     """
-    Фикстура для инициализации и завершения работы драйвера
+    Простая фикстура для Firefox без webdriver-manager
     """
-    service = Service(GeckoDriverManager().install())
+
     options = webdriver.FirefoxOptions()
-    options.add_argument("--width=1920")
-    options.add_argument("--height=1080")
-    
-    driver = webdriver.Firefox(service=service, options=options)
-    driver.implicitly_wait(10)
+    driver = webdriver.Firefox(options=options)
     
     yield driver
     
-    # Прикрепляем скриншот при падении теста
-    if hasattr(pytest, "test_failed") and pytest.test_failed:
-        allure.attach(
-            driver.get_screenshot_as_png(),
-            name="screenshot_on_failure",
-            attachment_type=allure.attachment_type.PNG
-        )
-    
+    # Закрытие браузера после теста
     driver.quit()
 
 

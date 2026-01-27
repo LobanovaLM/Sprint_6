@@ -1,11 +1,13 @@
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from locators.main_page_locators import MainPageLocators
 
 
 class BasePage:
     def __init__(self, driver):
         self.driver = driver
-        self.base_url = "https://qa-scooter.praktikum-services.ru/"
+        self.locators = MainPageLocators()
+        self.base_url = self.locators.BASE_URL
     
     def find_element(self, locator, time=10):
         return WebDriverWait(self.driver, time).until(
