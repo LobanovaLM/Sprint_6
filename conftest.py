@@ -11,7 +11,7 @@ def driver():
     """
     Фикстура для инициализации и завершения работы драйвера
     """
-    service = Service('/usr/local/bin/geckodriver')
+    service = Service(GeckoDriverManager().install())
     options = webdriver.FirefoxOptions()
     options.add_argument("--width=1920")
     options.add_argument("--height=1080")
