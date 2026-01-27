@@ -11,7 +11,6 @@ class MainPageLocators:
     SCOOTER_LOGO = (By.CLASS_NAME, "Header_LogoScooter__3lsAR")
     SCOOTER_IMG = (By.CLASS_NAME, "Home_Scooter__3YdJy")
     YANDEX_LOGO = (By.CLASS_NAME, "Header_LogoYandex__3TSOI")
-    # <div class="Home_Scooter__3YdJy" style="opacity: 0; transform: translateY(0px);"><img src="/assets/scooter.png" alt="Scooter blueprint"></div>
     
     # Локатор для FAQ секции
     FAQ_SECTION = (By.CLASS_NAME, "Home_FAQ__3uVm4")

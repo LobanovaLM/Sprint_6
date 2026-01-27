@@ -16,8 +16,6 @@ class OrderPageLocators:
   
     RENTAL =  (By.XPATH, "//div[contains(@class, 'Dropdown-control')]")
     PERIOD_OPTION =  (By.XPATH, "//div[contains(@class, 'Dropdown-option')]")
-    COLOR_BLACK = (By.ID, "black")
-    COLOR_GREY = (By.ID, "grey")
     COLOR_LOCATORS = {
         "black": (By.ID, "black"),
         "grey": (By.ID, "grey"),

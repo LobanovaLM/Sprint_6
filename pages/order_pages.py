@@ -1,12 +1,15 @@
 from pages.base_pages import BasePage
+from pages.main_pages import MainPage
 from locators.order_page_locators import OrderPageLocators
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
 
 
 class OrderPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
         self.locators = OrderPageLocators()
+        self.main_pages = MainPage(driver)
     
     def fill_order_form_first_page(self, name, surname, address, station, phone):
         # Заполняем поле Имя
@@ -67,6 +70,12 @@ class OrderPage(BasePage):
         self.send_keys_to_element(self.locators.INPUT_DATE, date_str)
         
         self._close_datepicker()
+
+    def click_buttom_order_page(self):
+        self.main_page.click_order_button
+        self.wait.until(
+                    EC.visibility_of_element_located(self.locators.INPUT_NAME)
+                )
 
     def _close_datepicker(self):
         date_field = self.driver.find_element(*self.locators.INPUT_DATE)

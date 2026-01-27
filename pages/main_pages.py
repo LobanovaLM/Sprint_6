@@ -51,12 +51,9 @@ class MainPage(BasePage):
         faq_section = self.find_element(self.locators.FAQ_SECTION)
         self.scroll_to_element(faq_section)
 
-    def click_top_button(self, order_button):
-        if order_button == "top":
-            self.click_order_button_top()
-        else:
-            self.scroll_to_order_button_bottom()
-            self.click_order_button_bottom()
+    def click_order_button(self):
+        self.scroll_to_order_button_bottom()
+        self.click_order_button_bottom()
 
     def is_new_window_opened(self):
         return len(self.driver.window_handles) > 1
