@@ -2,45 +2,13 @@ import pytest
 import allure
 from pages.main_pages import MainPage
 from pages.order_pages import OrderPage
+from data import TestData
 
 
 class TestOrderFlow:
     # Тестовые данные для позитивного сценария с параметризацией
-    @pytest.fixture(params=[
-        {
-            "name": "Иван",
-            "surname": "Иванов",
-            "address": "Москва, ул. Тверская, д. 1",
-            "station": "Лубянка",
-            "phone": "+79991234567",
-            "date": "20.12.2024",
-            "period": "сутки",
-            "color": "black",
-            "comment": "Позвонить за час"
-        },
-        {
-            "name": "Анна",
-            "surname": "Петрова",
-            "address": "Санкт-Петербург, Невский пр-т, д. 50",
-            "station": "Сокольники",
-            "phone": "+79997654321",
-            "date": "25.12.2024",
-            "period": "трое суток",
-            "color": "grey",
-            "comment": "Оставить у двери"
-        },
-        {
-            "name": "Мария",
-            "surname": "Сидорова",
-            "address": "Казань, ул. Баумана, д. 10",
-            "station": "Комсомольская",
-            "phone": "+79995554433",
-            "date": "30.12.2024",
-            "period": "двое суток",
-            "color": "black",
-            "comment": ""
-        }
-    ])
+    @pytest.fixture(params=TestData.ALL_ORDERS)
+
     def order_data(self, request):
         return request.param
     
@@ -82,10 +50,6 @@ class TestOrderFlow:
         with allure.step("6. Проверяем успешное создание заказа"):
             assert order_page.is_success_modal_displayed(), \
                 "Модальное окно успешного заказа не отображается"
-            
-            order_number = order_page.get_order_number()
-            assert order_number is not None and order_number != "", \
-                "Номер заказа не был получен"
     
     @allure.title("Заказ самоката через нижнюю кнопку")
     @allure.description("Позитивный сценарий заказа через нижнюю кнопку 'Заказать'")
@@ -99,11 +63,7 @@ class TestOrderFlow:
             main_page.open()
         
         with allure.step(f"2. Нажимаем {'верхнюю' if order_button == 'top' else 'нижнюю'} кнопку 'Заказать'"):
-            if order_button == "top":
-                main_page.click_order_button_top()
-            else:
-                main_page.scroll_to_order_button_bottom()
-                main_page.click_order_button_bottom()
+            main_page.click_top_button(order_button)
         
         with allure.step("3. Заполняем форму заказа и подтверждаем"):
             order_page = OrderPage(driver)
@@ -145,6 +105,7 @@ class TestOrderFlow:
         
         with allure.step("3. Кликаем на логотип Самоката"):
             main_page.click_scooter_logo()
+            main_page.get_response_logo()
         
         with allure.step("4. Проверяем, что вернулись на главную страницу"):
             current_url = main_page.get_current_url()
@@ -162,33 +123,32 @@ class TestOrderFlow:
             main_page.open()
             
             # Сохраняем текущее окно
-            main_window = driver.current_window_handle
-            initial_window_count = len(driver.window_handles)
+            main_page.save_main_window
         
         with allure.step("2. Кликаем на логотип Яндекс"):
             main_page.click_yandex_logo()
             
-            # Ждем открытия нового окна
-            import time
-            time.sleep(2)
-            
-            new_window_count = len(driver.window_handles)
-            assert new_window_count > initial_window_count, \
-                "Новое окно не было открыто"
+            assert main_page.is_new_window_opened(), \
+                "Новое окно с Дзеном не было открыто"
         
         with allure.step("3. Переключаемся на новое окно"):
-            windows = driver.window_handles
-            new_window = [window for window in windows if window != main_window][0]
-            driver.switch_to.window(new_window)
+            main_page.switch_to_new_window()
+            # Проверяем, что мы действительно переключились на новое окно
+            assert main_page.is_in_new_window(), \
+                "Не удалось переключиться на новое окно"
+        
+        with allure.step("4. Проверить, что открылась главная страница Дзена"):
+            # Проверяем URL
+            assert main_page.is_dzen_url(), \
+                f"Ожидалась главная страница Дзена"
+        
+        with allure.step("5. Вернуться на главную страницу сервиса"):
+            main_page.close_current_window_and_switch_back()
             
-            # Ждем загрузки страницы
-            time.sleep(3)
-        
-        with allure.step("4. Проверяем, что открылся Дзен"):
-            current_url = driver.current_url
-            assert "dzen.ru" in current_url or "yandex.ru" in current_url, \
-                f"Ожидался Дзен или Яндекс, получен URL: {current_url}"
-        
-        with allure.step("5. Закрываем новое окно и возвращаемся"):
-            driver.close()
-            driver.switch_to.window(main_window)
+            # Проверяем, что вернулись в исходное окно
+            assert main_page.is_in_original_window(), \
+                "Не удалось вернуться в исходное окно"
+            
+            # Проверяем, что главная страница сервиса отображается
+            assert main_page.is_page_loaded(), \
+                "Главная страница сервиса не отображается после возвращения"

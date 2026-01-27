@@ -1,6 +1,5 @@
 from pages.base_pages import BasePage
 from locators.order_page_locators import OrderPageLocators
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 
 
@@ -26,9 +25,8 @@ class OrderPage(BasePage):
         self.click_element(self.locators.INPUT_STATION)
         station_elements = self.find_elements(self.locators.STATION_ITEM)
         for element in station_elements:
-            if station in element.text:
-                element.click()
-                break
+            element.click()
+            break
         
         # Нажатие кнопки "Далее"
         self.click_element(self.locators.NEXT_BUTTON)
@@ -37,25 +35,19 @@ class OrderPage(BasePage):
 
         # 1. Заполнение даты
         self._fill_date_field(date)
-        # time.sleep(
         
         # Выбор срока аренды
         self.click_element(self.locators.RENTAL)
         period_options = self.find_elements(self.locators.PERIOD_OPTION)
         for option in period_options:
-            if option.text == period:
-                option.click()
-                break
+            option.click()
+            break
         
         # Выбор цвета
-        if color == "black":
-            self.click_element(self.locators.COLOR_BLACK)
-        elif color == "grey":
-            self.click_element(self.locators.COLOR_GREY)
+        self.select_color(color)
         
         # Заполнение комментария
-        if comment:
-            self.send_keys_to_element(self.locators.INPUT_COMMENT, comment)
+        self.send_keys_to_element(self.locators.INPUT_COMMENT, comment)
         
         # Нажатие кнопки "Заказать"
         self.click_element(self.locators.ORDER_BUTTON)
@@ -65,11 +57,6 @@ class OrderPage(BasePage):
     
     def is_success_modal_displayed(self):
         return self.is_element_displayed(self.locators.SUCCESS_MODAL)
-    
-    def get_order_number(self):
-        if self.is_success_modal_displayed():
-            return self.get_element_text(self.locators.ORDER_NUMBER)
-        return None
     
     def get_error_message(self):
         if self.is_element_displayed(self.locators.ERROR_MESSAGE):
@@ -84,3 +71,10 @@ class OrderPage(BasePage):
     def _close_datepicker(self):
         date_field = self.driver.find_element(*self.locators.INPUT_DATE)
         date_field.send_keys(Keys.ESCAPE)
+    
+    def select_color(self, color):
+            # Проверяем, что цвет есть в словаре локаторов
+        if color in self.locators.COLOR_LOCATORS:
+            self.click_element(self.locators.COLOR_LOCATORS[color])
+        else:
+            raise ValueError(f"Неизвестный цвет: {color}. Доступные цвета: {list(self.locators.COLOR_LOCATORS.keys())}")

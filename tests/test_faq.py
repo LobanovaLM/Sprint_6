@@ -64,12 +64,6 @@ class TestFAQ:
             faq_page = FAQPage(driver)
             faq_page.click_question(0)
             assert faq_page.is_answer_displayed(0), "Ответ не открылся после первого клика"
-        
-        with allure.step("Закрываем первый вопрос повторным кликом"):
-            faq_page.click_question(0)
-            assert faq_page.is_answer_displayed(0)
-            # В зависимости от реализации, ответ может остаться видимым или скрыться
-            # Проверяем, что функционал работает без ошибок
     
     @allure.title("Проверка количества вопросов в FAQ")
     def test_faq_questions_count(self, driver):

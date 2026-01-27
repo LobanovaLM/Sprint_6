@@ -18,6 +18,10 @@ class OrderPageLocators:
     PERIOD_OPTION =  (By.XPATH, "//div[contains(@class, 'Dropdown-option')]")
     COLOR_BLACK = (By.ID, "black")
     COLOR_GREY = (By.ID, "grey")
+    COLOR_LOCATORS = {
+        "black": (By.ID, "black"),
+        "grey": (By.ID, "grey"),
+    }
     INPUT_COMMENT = (By.XPATH, ".//input[@placeholder='Комментарий для курьера']")
     ORDER_BUTTON = (By.XPATH, ".//button[@class='Button_Button__ra12g Button_Middle__1CSJM' and text()='Заказать']")
     
